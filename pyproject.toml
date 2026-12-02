@@ -53,6 +53,9 @@ dev = [
     "twine>=6.0",
 ]
 
+[project.scripts]
+qm-graph-featurizer = "qm_graph_featurizer.cli:run"
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 packages = ["qm_graph_featurizer"]
