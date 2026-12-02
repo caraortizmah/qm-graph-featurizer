@@ -41,7 +41,7 @@ On the pi-pi example data set in this repository (the structure list holds paths
 | Option | File | Format |
 |--------|------|--------|
 | `--conditions` | conditions of the run | one `key: value` per line; `cols` (the columns of a structure table) and `core_atm` (element of the core atoms, e.g. `'C'` or `'S'`) are used; the others (e.g. `edge`: the X-ray absorption edge, K or L) are stored as metadata |
-| `--structures` | structure list | one `hash,structure file` per line, e.g. `f000,pdb_arch/pi_pi/1444Z_F103.I_Y161.I.capH.pdb`; each structure holds two residues |
+| `--structures` | structure list | one `hash,structure file` per line, e.g. `f000,structures/1444Z_F103.I_Y161.I.capH.pdb`; each structure holds two residues |
 | `--etdac` | ETDAC matrices | `.h5` file written by qm-etdac-calculator, one group `sample_<hash>` per sample |
 
 The values in the conditions file are read with Python's `eval()` (for example `np.array([0, 1, 2])`): use only conditions files you trust.
