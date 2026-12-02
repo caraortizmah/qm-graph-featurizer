@@ -63,6 +63,7 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 
 ## Open questions
 
+- Redundant folder level in the test data (`tests/data/pi_pi/pdb_arch/pi_pi/`, `tests/data/pi_s/pdb_arch/pi_s/`), kept for now because the structure lists and the references' `name` attributes use `pdb_arch/pi_pi/...` and `pdb_arch/pi_s/...`. To solve in 0.1.0, after the package works and before the release: the input paths follow the project's folder hierarchy (structures directly under each data folder, lists changed to match), and the references are run again on the new layout.
 - The two structure-only featurizers (`pi_stacking_featuring.py`, `pis_stacking_featuring.py`, untracked and excluded via `.git/info/exclude`): where they live until they become a `structure` mode, and their reference data (`conditions.txt` and the structure list they read are not in the repository).
 - The core science behind the two kept pending questions of ADR 0001 (to be explained later) and the intended behaviour of the cross-feature flags.
 - The lowest supported versions of numpy, pandas, h5py, ASE and RDKit, and whether RDKit installs on the newest Python.
