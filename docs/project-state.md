@@ -1,6 +1,6 @@
 # Project state: qm-graph-featurizer
 
-_Last updated: 2026-12-02 - Steps 0 and 1 of the first release, 0.1.0, done: documentation skeleton, test data layout_
+_Last updated: 2026-12-02 - Steps 0 to 4 of the first release, 0.1.0, done: documentation skeleton, test data layout, build file and licence, golden tests, the package_
 
 ## How to resume
 
@@ -10,7 +10,9 @@ This file is the public context for a new conversation on this repository. The p
 
 - The working scripts are frozen in `tests/reference/`: `ETDAC_featuring.py` (pi-pi: aromatic-aromatic and aromatic-sp2 interactions) and `ETDAC_sfeaturing.py` (pi-S: sulfur-aromatic and sulfur-sp2 interactions). Their 20-sample inputs and reference outputs are in `tests/data/pi_pi/` and `tests/data/pi_s/`, each with a README.
 - Both scripts reproduce their committed reference outputs (`tests/data/*/reference/`) exactly, also when run inside the new data folders: 20/20 samples, every array, maximum difference 0 (checked 2026-12-02 on Python 3.13, numpy 2.5, pandas 3.0, h5py 3.16, ASE 3.30, RDKit 2026.09).
-- No package, no tests and no CI exist yet. The plan below builds the first release, 0.1.0: the scripts' science as an installable package with one command, reproducing the scripts' results, published on PyPI.
+- The package `qm_graph_featurizer` (version 0.1.0.dev0) installs with pip and gives the command `qm-graph-featurizer etdac`, which reproduces both references with provenance (`pytest`: 6 passed; on Python 3.11 and 3.13 in a dry run, 3.14 on the development computer). The ETDAC file is read once; an existing output is never overwritten.
+- `get_sp2_noaromatic_index` uses `not` instead of `~` on a bool (D3); the selection is unchanged.
+- A minimal README is public. Not yet done: CI, the full README and CHANGELOG, the flat test-data layout, the release on PyPI.
 
 ## Target of 0.1.0
 
@@ -50,16 +52,18 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 | D14 | Release through trusted publishing, reusing the release workflow of qm-etdac-calculator (TestPyPI, then PyPI after approval), with a plain install step until the hashed lock exists. | here |
 | D15 | Private notes in `.notes/`, excluded via `.git/info/exclude`; public notes: this file and `docs/adr/`. | here |
 | D16 | Development environment: a Python venv (`.venv`) with every dependency from PyPI, as users and CI install them; RDKit installs from pip. A conda environment is an option for developers, used only to provide Python, with the packages from pip. | here |
+| D17 | The command never overwrites an existing output (one line, exit code 1) and removes an incomplete output when a run fails. | here |
 
 ## Plan for 0.1.0
 
 - [x] 0. Documentation skeleton: this file, ADRs 0001-0003, `CHANGELOG.md`; private notes in `.notes/`
 - [x] 1. Test data reorganised (D12)
-- [ ] 2. Build file and licence: `pyproject.toml`, `LICENSE`, `.gitignore`, `src/qm_graph_featurizer/__init__.py`
-- [ ] 3. Golden tests written first (red)
-- [ ] 4. The package: the scripts' science as modules, the `etdac` mode, provenance (green)
+- [x] 2. Build file and licence: `pyproject.toml`, `LICENSE`, `.gitignore`, `MANIFEST.in`, `src/qm_graph_featurizer/__init__.py`
+- [x] 3. Golden tests written first (red)
+- [x] 4. The package: the scripts' science as modules, the `etdac` mode, provenance (green)
 - [ ] 5. Minimal CI
 - [ ] 6. README, CHANGELOG with the pending questions of ADR 0001
+- [ ] 6b. Test data paths follow the project's folder hierarchy; references run again (open question below)
 - [ ] 7. Release: workflow, TestPyPI, PyPI, GitHub release
 
 ## Open questions
@@ -67,7 +71,8 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 - Redundant folder level in the test data (`tests/data/pi_pi/pdb_arch/pi_pi/`, `tests/data/pi_s/pdb_arch/pi_s/`), kept for now because the structure lists and the references' `name` attributes use `pdb_arch/pi_pi/...` and `pdb_arch/pi_s/...`. To solve in 0.1.0, after the package works and before the release: the input paths follow the project's folder hierarchy (structures directly under each data folder, lists changed to match), and the references are run again on the new layout.
 - The two structure-only featurizers (`pi_stacking_featuring.py`, `pis_stacking_featuring.py`, untracked and excluded via `.git/info/exclude`): where they live until they become a `structure` mode, and their reference data (`conditions.txt` and the structure list they read are not in the repository).
 - The core science behind the two kept pending questions of ADR 0001 (to be explained later) and the intended behaviour of the cross-feature flags.
-- The lowest supported versions of numpy, pandas, h5py, ASE and RDKit, and whether RDKit installs on the newest Python.
+- RDKit types the hydroxyl O of Tyr as sp2 (atom 33 in pi-pi sample f000), so it enters the aromatic-sp2 category: intended or not (science, to be explained later).
+- The lowest supported versions of numpy, pandas, h5py, ASE and RDKit (RDKit installs from pip on Python 3.11 to 3.14).
 - Whether `group_name` in the conditions files (e.g. 'batchall_4891mol' for a 20-sample run) is kept as written or should describe the run.
 
 ## Future
@@ -75,7 +80,7 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 ### First for the next release (0.2.0)
 
 - Hashed lock file (pip-tools, as qm-etdac-calculator ADR 0001): the first security update.
-- Check and test the cross-feature flags (ADR 0001) against their intended purpose, to be explained; any change comes with an updated golden reference.
+- Check and test the cross-feature flags (ADR 0001) against their intended purpose, to be explained; any change comes with an updated golden reference. Include a hand-computed boundary case (a value exactly at the threshold): the golden tests cannot tell `>` from `>=`.
 - Check that the ETDAC matrix rows are the core atoms and its columns all atoms, in order, before stacking (ADR 0001).
 - Record the meaning and count of the node and edge feature columns in the output file (attributes): the contract with qm-graph-embedder.
 
