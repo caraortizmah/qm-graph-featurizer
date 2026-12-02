@@ -1,6 +1,6 @@
 # Project state: qm-graph-featurizer
 
-_Last updated: 2026-12-02 - Steps 0 to 4 of the first release, 0.1.0, done: documentation skeleton, test data layout, build file and licence, golden tests, the package_
+_Last updated: 2026-12-02 - Steps 0 to 6 of the first release, 0.1.0, done; next: 6b (flat test-data layout), then the release_
 
 ## How to resume
 
@@ -12,7 +12,9 @@ This file is the public context for a new conversation on this repository. The p
 - Both scripts reproduce their committed reference outputs (`tests/data/*/reference/`) exactly, also when run inside the new data folders: 20/20 samples, every array, maximum difference 0 (checked 2026-12-02 on Python 3.13, numpy 2.5, pandas 3.0, h5py 3.16, ASE 3.30, RDKit 2026.09).
 - The package `qm_graph_featurizer` (version 0.1.0.dev0) installs with pip and gives the command `qm-graph-featurizer etdac`, which reproduces both references with provenance (`pytest`: 6 passed; on Python 3.11 and 3.13 in a dry run, 3.14 on the development computer). The ETDAC file is read once; an existing output is never overwritten.
 - `get_sp2_noaromatic_index` uses `not` instead of `~` on a bool (D3); the selection is unchanged.
-- A minimal README is public. Not yet done: CI, the full README and CHANGELOG, the flat test-data layout, the release on PyPI.
+- CI runs `pytest` on Python 3.11 and 3.14 on every push and pull request, plus a build and metadata check on 3.11; green since 2026-12-02 (CI badge in the README).
+- The README (purpose, workflow flowchart, install from source, run, inputs, output, pending questions, licence; absolute links for PyPI) and the CHANGELOG (`[Unreleased]` with the content of 0.1.0) are ready for the release.
+- Not yet done: the flat test-data layout with the references run again (6b), the release on PyPI (7).
 
 ## Target of 0.1.0
 
@@ -54,6 +56,7 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 | D15 | Private notes in `.notes/`, excluded via `.git/info/exclude`; public notes: this file and `docs/adr/`. | here |
 | D16 | Development environment: a Python venv (`.venv`) with every dependency from PyPI, as users and CI install them; RDKit installs from pip. A conda environment is an option for developers, used only to provide Python, with the packages from pip. | here |
 | D17 | The command never overwrites an existing output (one line, exit code 1) and removes an incomplete output when a run fails. | here |
+| D19 | Temporary install policy in CI: plain `pip install -e ".[dev]"` until the hashed lock file exists (first for 0.2.0). | here |
 
 ## Plan for 0.1.0
 
@@ -62,8 +65,8 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 - [x] 2. Build file and licence: `pyproject.toml`, `LICENSE`, `.gitignore`, `MANIFEST.in`, `src/qm_graph_featurizer/__init__.py`
 - [x] 3. Golden tests written first (red)
 - [x] 4. The package: the scripts' science as modules, the `etdac` mode, provenance (green)
-- [ ] 5. Minimal CI
-- [ ] 6. README, CHANGELOG with the pending questions of ADR 0001
+- [x] 5. Minimal CI
+- [x] 6. README, CHANGELOG with the pending questions of ADR 0001
 - [ ] 6b. Test data paths follow the project's folder hierarchy; references run again (open question below)
 - [ ] 7. Release: workflow, TestPyPI, PyPI, GitHub release
 
