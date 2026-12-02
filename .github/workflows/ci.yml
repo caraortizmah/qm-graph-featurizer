@@ -1,0 +1,37 @@
+name: CI
+
+# Runs the tests on every push and pull request, on the oldest and newest supported Python.
+# Temporary install policy: plain pip install of the package and its dev extras, until the
+# hashed lock file exists (docs/project-state.md, Future, first for 0.2.0).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the package and its dev tools
+        run: python -m pip install -e ".[dev]"
+      - name: Tests, including the golden tests
+        run: pytest
+      - name: Build and check the package
+        if: matrix.python-version == '3.11'
+        run: |
+          python -m build
+          twine check --strict dist/*
