@@ -1,0 +1,10 @@
+group_name: 'batchall_4891mol'
+cols: ['atom', 'residue', 'x', 'y', 'z']
+core_atm: 'C'
+edge: 'K'
+aa_1: 'PHE'
+aa_2: 'TYR'
+backbone_1: np.array([0, 1, 2, 3, 13, 14])
+backbone_2: np.array([0, 1, 2, 3, 14, 15])
+sp2_1: np.array([0, 1, 2, 3, 5, 6, 7, 8, 9, 10])
+sp2_2: np.array([0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11])

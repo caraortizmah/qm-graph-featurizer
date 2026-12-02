@@ -1,0 +1,10 @@
+group_name: 'batch1_929mol'
+cols: ['atom', 'residue', 'x', 'y', 'z']
+core_atm: 'S'
+edge: 'L'
+aa_1: 'MET'
+aa_2: 'TRP'
+backbone_1: np.array([0, 1, 2, 3, 10, 11])
+backbone_2: np.array([0, 1, 2, 3, 16, 17])
+sp2_1: np.array([0, 1, 2, 3, 6])
+sp2_2: np.array([0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13])
