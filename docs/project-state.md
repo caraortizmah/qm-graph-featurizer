@@ -1,6 +1,6 @@
 # Project state: qm-graph-featurizer
 
-_Last updated: 2026-12-02 - Step 0 (documentation skeleton) of the first release, 0.1.0_
+_Last updated: 2026-12-02 - Steps 0 and 1 of the first release, 0.1.0, done: documentation skeleton, test data layout_
 
 ## How to resume
 
@@ -8,8 +8,8 @@ This file is the public context for a new conversation on this repository. The p
 
 ## Where we are
 
-- The repository holds the working scripts and their 20-sample test data in `test/`, committed as a snapshot before packaging: `ETDAC_featuring.py` (pi-pi: aromatic-aromatic and aromatic-sp2 interactions) and `ETDAC_sfeaturing.py` (pi-S: sulfur-aromatic and sulfur-sp2 interactions).
-- Both scripts reproduce their committed reference outputs (`test/ref_output/`) exactly: 20/20 samples, every array, maximum difference 0 (checked 2026-12-02 on Python 3.13, numpy 2.5, pandas 3.0, h5py 3.16, ASE 3.30, RDKit 2026.09).
+- The working scripts are frozen in `tests/reference/`: `ETDAC_featuring.py` (pi-pi: aromatic-aromatic and aromatic-sp2 interactions) and `ETDAC_sfeaturing.py` (pi-S: sulfur-aromatic and sulfur-sp2 interactions). Their 20-sample inputs and reference outputs are in `tests/data/pi_pi/` and `tests/data/pi_s/`, each with a README.
+- Both scripts reproduce their committed reference outputs (`tests/data/*/reference/`) exactly, also when run inside the new data folders: 20/20 samples, every array, maximum difference 0 (checked 2026-12-02 on Python 3.13, numpy 2.5, pandas 3.0, h5py 3.16, ASE 3.30, RDKit 2026.09).
 - No package, no tests and no CI exist yet. The plan below builds the first release, 0.1.0: the scripts' science as an installable package with one command, reproducing the scripts' results, published on PyPI.
 
 ## Target of 0.1.0
@@ -24,7 +24,7 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 
 | ID | Decision | Record |
 |----|----------|--------|
-| D1 | The two ETDAC scripts, as run on the committed 20-sample data, are the numerical reference of 0.1.0; their outputs in `test/ref_output/` become the golden references. | ADR 0001 |
+| D1 | The two ETDAC scripts, as run on the committed 20-sample data, are the numerical reference of 0.1.0; their outputs, now in `tests/data/pi_pi/reference/` and `tests/data/pi_s/reference/`, are the golden references. | ADR 0001 |
 | D2 | Problems found in the scripts that change results are recorded with a minimal example and kept in 0.1.0 (cross-feature flags at subset positions; ETDAC matrix matched to edges by position only). Their changes are decided later, with an updated golden reference. | ADR 0001 |
 | D3 | One exception: `~b.GetIsAromatic()` becomes `not b.GetIsAromatic()`; it selects the same atoms (golden tests prove it) and avoids an error from Python 3.16. | ADR 0001 |
 | D4 | `edge: 'K'` or `'L'` in the conditions files is the X-ray absorption edge; it is metadata, stored in the output and not used in the calculation. | here |
@@ -49,11 +49,12 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 | D13 | A minimal CI (pytest on the oldest and newest supported Python, no lock, no linters) comes with the package and the golden tests, placed so it can grow. | here |
 | D14 | Release through trusted publishing, reusing the release workflow of qm-etdac-calculator (TestPyPI, then PyPI after approval), with a plain install step until the hashed lock exists. | here |
 | D15 | Private notes in `.notes/`, excluded via `.git/info/exclude`; public notes: this file and `docs/adr/`. | here |
+| D16 | Development environment: a Python venv (`.venv`) with every dependency from PyPI, as users and CI install them; RDKit installs from pip. A conda environment is an option for developers, used only to provide Python, with the packages from pip. | here |
 
 ## Plan for 0.1.0
 
-- [ ] 0. Documentation skeleton: this file, ADRs 0001-0003, `CHANGELOG.md`; private notes in `.notes/`
-- [ ] 1. Test data reorganised (D12)
+- [x] 0. Documentation skeleton: this file, ADRs 0001-0003, `CHANGELOG.md`; private notes in `.notes/`
+- [x] 1. Test data reorganised (D12)
 - [ ] 2. Build file and licence: `pyproject.toml`, `LICENSE`, `.gitignore`, `src/qm_graph_featurizer/__init__.py`
 - [ ] 3. Golden tests written first (red)
 - [ ] 4. The package: the scripts' science as modules, the `etdac` mode, provenance (green)
@@ -97,6 +98,7 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 - Code clean-up: duplicate `get_pairindices_edgelist`, misnamed `loadseveral_nodesnedges_h5py`, leftover prints, stale docstrings (8 vs 6 edge columns; "> 10%" vs thresholds 0.05 and 0.07; "excluding diagonal" for an edge list that includes the core atoms' self-edges).
 - Structure paths resolved against the structure list's folder instead of the current folder.
 - Logging with `--verbose` and `--debug`, a built-in self-check, a `check` mode, a JSON settings file, as in qm-etdac-calculator.
+- A developer guide (`docs/development.md`): setting up the `.venv`, and the conda option (conda for Python only, packages from pip; no mixing of conda and pip packages).
 
 ### Scale
 
