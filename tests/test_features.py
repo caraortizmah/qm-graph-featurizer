@@ -14,8 +14,8 @@ from qm_graph_featurizer.features import get_sp2_noaromatic_index
 # pi_pi f000 (Phe-Tyr): N, C, O of each residue, and the hydroxyl O of Tyr (33);
 # pi_s f000 (Met-Trp): N, C, O of each residue.
 SP2_CASES = [
-    ("pi_pi/pdb_arch/pi_pi/1444Z_F103.I_Y161.I.capH.pdb", [0, 2, 3, 22, 24, 25, 33]),
-    ("pi_s/pdb_arch/pi_s/1446Z_M17.I_W31.I.capH.pdb", [0, 2, 3, 19, 21, 22]),
+    ("pi_pi/structures/1444Z_F103.I_Y161.I.capH.pdb", [0, 2, 3, 22, 24, 25, 33]),
+    ("pi_s/structures/1446Z_M17.I_W31.I.capH.pdb", [0, 2, 3, 19, 21, 22]),
 ]
 
 
