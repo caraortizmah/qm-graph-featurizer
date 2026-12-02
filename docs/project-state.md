@@ -30,6 +30,7 @@ Decisions keep their IDs; they are grouped by topic, the science first.
 | D2 | Problems found in the scripts that change results are recorded with a minimal example and kept in 0.1.0 (cross-feature flags at subset positions; ETDAC matrix matched to edges by position only). Their changes are decided later, with an updated golden reference. | ADR 0001 |
 | D3 | One exception: `~b.GetIsAromatic()` becomes `not b.GetIsAromatic()`; it selects the same atoms (golden tests prove it) and avoids an error from Python 3.16. | ADR 0001 |
 | D4 | `edge: 'K'` or `'L'` in the conditions files is the X-ray absorption edge; it is metadata, stored in the output and not used in the calculation. | here |
+| D18 | The hydroxyl O of Tyr is sp2 (as RDKit types it), so it belongs to the aromatic-sp2 category: intended, confirmed 2026-12-02. | here |
 
 ### Interface and data contract
 
