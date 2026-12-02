@@ -145,7 +145,7 @@ def get_sp2_noaromatic_index(mol: Chem.Mol) -> np.ndarray:
                         for b in mol.GetAtoms()
                         if (b.GetHybridization() == Chem.HybridizationType().SP2)
                         & ((b.GetAtomicNum() == 6) | (b.GetAtomicNum() == 8))
-                        & (~b.GetIsAromatic())
+                        & (not b.GetIsAromatic())
                     ]
                 ),
             ),
