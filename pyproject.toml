@@ -59,3 +59,11 @@ packages = ["qm_graph_featurizer"]
 
 [tool.setuptools.dynamic]
 version = {attr = "qm_graph_featurizer.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-v --strict-markers"
+markers = [
+    "golden: compares against the committed 20-sample reference outputs (tests/data/pi_pi, tests/data/pi_s)",
+]
