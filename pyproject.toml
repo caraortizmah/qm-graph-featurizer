@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qm-graph-featurizer"
+dynamic = ["version"]
+description = "Graph features of interacting amino-acid pairs from their structures and the ETDAC matrices of X-ray absorption calculations, written in HDF5 for graph neural networks"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Carlos A. Ortiz-Mahecha", email = "carlos.mahecha@tuhh.de"},
+    {name = "Carlos A. Ortiz-Mahecha", email = "ortizmahecha@proton.me"},
+]
+keywords = [
+    "quantum-chemistry",
+    "xas",
+    "x-ray",
+    "charge-transfer",
+    "graph-neural-networks",
+    "featurization",
+    "hdf5",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "h5py>=3.10",
+    "ase",
+    "rdkit",
+]
+
+[project.urls]
+Homepage = "https://github.com/caraortizmah/qm-graph-featurizer"
+Repository = "https://github.com/caraortizmah/qm-graph-featurizer.git"
+Documentation = "https://github.com/caraortizmah/qm-graph-featurizer/blob/main/docs"
+Issues = "https://github.com/caraortizmah/qm-graph-featurizer/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "build>=1.2",
+    "twine>=6.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["qm_graph_featurizer"]
+
+[tool.setuptools.dynamic]
+version = {attr = "qm_graph_featurizer.__version__"}
