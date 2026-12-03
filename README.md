@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/caraortizmah/qm-graph-featurizer/actions/workflows/ci.yml/badge.svg)](https://github.com/caraortizmah/qm-graph-featurizer/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/qm-graph-featurizer)](https://pypi.org/project/qm-graph-featurizer/)
+[![Python](https://img.shields.io/pypi/pyversions/qm-graph-featurizer)](https://pypi.org/project/qm-graph-featurizer/)
 
 Turns pairs of interacting amino acids (at least one of them aromatic, the other aromatic or with sp2 atoms, or any other pair of interest; release 0.1.0 also covers sulfur-aromatic pairs as a special case) and their electron transition decomposition atomic contribution (ETDAC) matrices into graphs for machine learning: node features, an edge list (donor->acceptor) and edge features (excited-state charge-transfer contribution) per sample, in one HDF5 file. The ETDAC matrices come from the theoretical analysis of charge transfer in $\pi$-stacked amino acids via excited-state calculations of X-ray absorption ([https://doi.org/10.1039/D4CP04615C](https://doi.org/10.1039/D4CP04615C)).
 
