@@ -4,7 +4,9 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
-First release (0.1.0, in preparation): the featurization scripts `ETDAC_featuring.py` and `ETDAC_sfeaturing.py` as an installable package, reproducing their results.
+## [0.1.0] - 2026-12-03
+
+First release: the featurization scripts `ETDAC_featuring.py` and `ETDAC_sfeaturing.py` as an installable package, reproducing their results.
 
 ### Added
 

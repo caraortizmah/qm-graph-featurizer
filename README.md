@@ -2,19 +2,40 @@
 
 [![CI](https://github.com/caraortizmah/qm-graph-featurizer/actions/workflows/ci.yml/badge.svg)](https://github.com/caraortizmah/qm-graph-featurizer/actions/workflows/ci.yml)
 
-Turns pairs of interacting amino acids and their electron transition density atomic contribution (ETDAC) matrices into graphs for machine learning: node features, an edge list and edge features per sample, in one HDF5 file. The ETDAC matrices come from X-ray absorption calculations of charge transfer in pi-stacked amino acids ([https://doi.org/10.1039/D4CP04615C](https://doi.org/10.1039/D4CP04615C)).
+Turns pairs of interacting amino acids (at least one of them aromatic, the other aromatic or with sp2 atoms, or any other pair of interest; release 0.1.0 also covers sulfur-aromatic pairs as a special case) and their electron transition decomposition atomic contribution (ETDAC) matrices into graphs for machine learning: node features, an edge list (donor->acceptor) and edge features (excited-state charge-transfer contribution) per sample, in one HDF5 file. The ETDAC matrices come from the theoretical analysis of charge transfer in $\pi$-stacked amino acids via excited-state calculations of X-ray absorption ([https://doi.org/10.1039/D4CP04615C](https://doi.org/10.1039/D4CP04615C)).
 
-**Status:** in development. The first release, 0.1.0, is in preparation and not yet on PyPI; install from source.
+**Status:** first release, 0.1.0, on PyPI. The interface may still change in 0.x versions (see the [CHANGELOG](https://github.com/caraortizmah/qm-graph-featurizer/blob/main/CHANGELOG.md)).
 
 ```mermaid
 flowchart LR
-    A["qm-etdac-calculator<br/>ETDAC matrices (.h5)"] --> C["qm-graph-featurizer etdac"]
-    B["Structures (.pdb)<br/>structure list, conditions"] --> C
-    C --> D["Features (.h5)<br/>nodes, edges, edge features"]
-    D --> E["qm-graph-embedder"]
+    S["Structures (.pdb)<br/>two residues per sample"] --> G["qm-graph-featurizer"]
+    D["Descriptor matrices (.h5)<br/>e.g. ETDAC from qm-etdac-calculator<br/>rows: core atoms (donors)<br/>columns: all atoms (acceptors)"] --> G
+    G --> Q["QM descriptor: ETDAC"]
+    G --> C["Chemical information<br/>aromatic, sp2, sulfur, ..."]
+    G -.-> X["Other QM spectroscopic descriptor<br/>core to virtual (future)"]
+    Q --> QE["Directed edges: core atoms to all atoms<br/>donor to acceptor, self-edges included<br/>(not a symmetric pairwise matrix)"]
+    QE --> QF["ETDAC value per edge:<br/>excited-state charge-transfer contribution"]
+    C --> CN["Nodes: every atom<br/>element, core, residue"]
+    C --> CF["Distance and interaction categories<br/>(pi-pi, pi-sp2, S-pi, S-sp2)"]
+    QF --> FL["Flags: ETDAC above a threshold<br/>within a category"]
+    CF --> FL
+    X -.-> XF["Features of the new descriptor"]
+    QF --> O["One graph per sample (.h5):<br/>ETDAC features + chemical features"]
+    CN --> O
+    CF --> O
+    FL --> O
+    XF -.-> O
 ```
 
-## Install (from source)
+Dotted arrows: planned, not yet available.
+
+The main edge feature is the excited-state charge-transfer contribution of each atom pair, taken from the ETDAC matrices. The case of most interest is charge transfer from donor to acceptor mediated by $\pi$-$\pi$ or other $\pi$-related interactions. The edges follow from the input: with ETDAC matrices, every core atom (donor) connects to every atom (acceptor), itself included; another descriptor as input would give other edges and edge features. The initial goal is to find excited-state charge-transfer patterns (aromatic-aromatic, sulfur-aromatic and other $\pi$-related contacts) when the graphs are clustered downstream by qm-graph-embedder. Beyond this goal, an atom-resolved quantification of charge transfer could serve other areas, for example machine-learning models of excited-state dynamics, or machine-learned interatomic potentials that account for charge transfer.
+
+## Install
+
+    python -m pip install qm-graph-featurizer
+
+From source:
 
     git clone https://github.com/caraortizmah/qm-graph-featurizer.git
     cd qm-graph-featurizer
