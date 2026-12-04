@@ -83,6 +83,101 @@ The conditions of the run and its provenance (program, version, UTC time, input 
 
 Two behaviours of the original scripts are kept as they are and are pending questions, to be checked later: see [ADR 0001](https://github.com/caraortizmah/qm-graph-featurizer/blob/main/docs/adr/0001-scripts-are-the-reference.md).
 
+## From ETDAC matrix to graph features
+
+Two examples from the test data (sample f000 of each set). Left: a few cells of the ETDAC matrix (rows: core atoms, columns: all atoms). Middle: each cell becomes one directed edge, core atom (donor) -> atom (acceptor); a loop is the edge of a core atom to itself. Right: how the sample is stored. Circles are atoms; the numbers next to them are the atom serial numbers of the structure file (PDB); the labels on the arrows are the ETDAC values. `Edge_list` holds node indices, which are the serial numbers minus 1.
+
+pi-S: one core atom (S), so the matrix has one row and the graph 45 edges.
+
+```mermaid
+flowchart LR
+    subgraph MX["ETDAC matrix of f000: Met 17 - Trp 31 (pi-S), 1 x 45"]
+        M77["row 7, col 7<br/>0.23"]
+        M76["row 7, col 6<br/>0.17"]
+        M73["row 7, col 3<br/>0.18"]
+        M722["row 7, col 22<br/>0.14"]
+        M731["row 7, col 31<br/>0.13"]
+    end
+    subgraph GR["Directed edges: core atom -> atom"]
+        S7(("S")) -->|"0.23"| S7
+        S7 -->|"0.17"| A6(("C"))
+        S7 -->|"0.18"| A3(("C"))
+        S7 -->|"0.14"| A22(("C"))
+        S7 -->|"0.13"| A31(("C"))
+        S7 -.-> AX(("..."))
+        L7["7 core (Met)"]:::num ~~~ S7
+        L6["6 (Met)"]:::num ~~~ A6
+        L3["3 (Met)"]:::num ~~~ A3
+        L22["22 (Trp)"]:::num ~~~ A22
+        L31["31 (Trp)"]:::num ~~~ A31
+        LX["45 edges"]:::num ~~~ AX
+    end
+    M77 -.-> S7
+    M76 -.-> A6
+    M73 -.-> A3
+    M722 -.-> A22
+    M731 -.-> A31
+    subgraph FT["Features of f000 (.h5)"]
+        NF["Node_features: 45 x 9<br/>C N O H S core virtual aa_1 aa_2<br/>atom 7 (S): [ 0 0 0 0 1 1 1 1 0 ]<br/>atom 31 (C): [ 1 0 0 0 0 0 1 0 1 ]"]
+        EL["Edge_list: 2 x 45<br/>S7 -> S7: [ 6, 6 ]<br/>S7 -> C31: [ 6, 30 ]"]
+        EF["Edge_features: 45 x 6<br/>ETDAC, distance, S-aro, S-sp2, flag 1, flag 2<br/>S7 -> S7: [ 0.23, 0.00, 0, 0, 1, 0 ]<br/>S7 -> C31: [ 0.13, 0.97, 1, 0, 0, 0 ]"]
+    end
+    GR --> NF
+    GR --> EL
+    GR --> EF
+    classDef num fill:none,stroke:none
+```
+
+pi-pi: 18 core atoms (the carbons of both residues), so the matrix is 18 x 45 and the graph has 810 edges.
+
+```mermaid
+flowchart LR
+    subgraph MX["ETDAC matrix of f000: Phe 103 - Tyr 161 (pi-pi), 18 x 45"]
+        M33["row 3, col 3<br/>2.50"]
+        M34["row 3, col 4<br/>1.46"]
+        M325["row 3, col 25<br/>0.98"]
+        M2525["row 25, col 25<br/>1.92"]
+        M3225["row 32, col 25<br/>1.77"]
+        M3226["row 32, col 26<br/>1.03"]
+        M88["row 8, col 8<br/>1.25"]
+    end
+    subgraph GR["Directed edges: core atom -> atom"]
+        C3(("C")) -->|"2.50"| C3
+        C3 -->|"1.46"| O4(("O"))
+        C3 -->|"0.98"| C25(("C"))
+        C25 -->|"1.92"| C25
+        C32(("C")) -->|"1.77"| C25
+        C32 -->|"1.03"| O26(("O"))
+        C8(("C")) -->|"1.25"| C8
+        C8 -.-> AX(("..."))
+        L3["3 core (Phe)"]:::num ~~~ C3
+        L4["4 (Phe)"]:::num ~~~ O4
+        L25["25 core (Tyr)"]:::num ~~~ C25
+        L32["32 core (Tyr)"]:::num ~~~ C32
+        L26["26 (Tyr)"]:::num ~~~ O26
+        L8["8 core (Phe)"]:::num ~~~ C8
+        LX["810 edges"]:::num ~~~ AX
+    end
+    M33 -.-> C3
+    M34 -.-> O4
+    M325 -.-> C25
+    M2525 -.-> C25
+    M3225 -.-> C25
+    M3226 -.-> O26
+    M88 -.-> C8
+    subgraph FT["Features of f000 (.h5)"]
+        NF["Node_features: 45 x 9<br/>C N O H S core virtual aa_1 aa_2<br/>atom 3 (C): [ 1 0 0 0 0 1 1 1 0 ]<br/>atom 4 (O): [ 0 0 1 0 0 0 1 1 0 ]"]
+        EL["Edge_list: 2 x 810<br/>C3 -> C3: [ 2, 2 ]<br/>C3 -> C25: [ 2, 24 ]"]
+        EF["Edge_features: 810 x 6<br/>ETDAC, distance, aro-aro, aro-sp2, flag 1, flag 2<br/>C3 -> C3: [ 2.50, 0.00, 0, 0, 0, 0 ]<br/>C3 -> C25: [ 0.98, 0.76, 0, 0, 0, 0 ]"]
+    end
+    GR --> NF
+    GR --> EL
+    GR --> EF
+    classDef num fill:none,stroke:none
+```
+
+These are examples: the residues can come in either order (Met-Trp or Trp-Met, Phe-Tyr or Tyr-Phe). The featurizer handles both, since it separates the two residues as fragments before it assigns the interaction categories. The flags in `Edge_features` follow pending question 1 of [ADR 0001](https://github.com/caraortizmah/qm-graph-featurizer/blob/main/docs/adr/0001-scripts-are-the-reference.md): in the pi-S example, S7 -> S7 has flag 1 although it is in no category, and S7 -> C31 is in the S-aro category without a flag.
+
 ## For developers
 
 `python -m pip install -e ".[dev]"`, then `pytest` (golden tests against the committed reference outputs). Where the project stands, its decisions and plan: [docs/project-state.md](https://github.com/caraortizmah/qm-graph-featurizer/blob/main/docs/project-state.md); decision records: [docs/adr/](https://github.com/caraortizmah/qm-graph-featurizer/tree/main/docs/adr); changes: [CHANGELOG.md](https://github.com/caraortizmah/qm-graph-featurizer/blob/main/CHANGELOG.md).
